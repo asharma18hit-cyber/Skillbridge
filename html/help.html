@@ -1,0 +1,70 @@
+<script>
+if (!window.angular) window.location.href = "index.html#!/help";
+</script>
+<!-- Help page -->
+<div class="help-shell">
+  <div class="container">
+
+    <div class="help-hero">
+      <a class="brand-mark" href="#!/">
+        <img src="../assets/logo.png" alt="SkillBridge logo" class="logo">
+        <span>SkillBridge</span>
+      </a>
+      <span class="eyebrow">Platform guide</span>
+      <h1>How SkillBridge is organized</h1>
+      <p>
+        Use this page as your quick map for what the platform does and where
+        each part of the code lives.
+      </p>
+    </div>
+
+    <!-- Quick guide cards -->
+    <div class="help-grid">
+      <article class="help-card">
+        <h3>User flow</h3>
+        <p>Home page -> Login or Register -> Profile Setup -> Dashboard -> Gap Analysis -> Roadmap.</p>
+      </article>
+
+      <article class="help-card">
+        <h3>Main features</h3>
+        <p>Skill assessment, role-based goals, missing-skill analysis, and learning roadmap generation.</p>
+      </article>
+
+      <article class="help-card">
+        <h3>Best file to edit styles</h3>
+        <p><code>css/style.css</code> controls the visual design across the landing page, forms, and dashboard.</p>
+      </article>
+    </div>
+
+    <!-- Developer notes -->
+    <div class="help-sections">
+      <section class="help-card">
+        <h3>Where to paste future code</h3>
+        <div class="help-code-list">
+          <div><strong>Public homepage:</strong> <code>html/home.html</code></div>
+          <div><strong>Login page UI:</strong> <code>html/login.html</code></div>
+          <div><strong>Registration page UI:</strong> <code>html/registration.html</code></div>
+          <div><strong>Profile wizard UI:</strong> <code>html/profile-setup.html</code></div>
+          <div><strong>Dashboard layout:</strong> <code>html/career-development.html</code></div>
+          <div><strong>Routing and controllers:</strong> <code>js/app.js</code></div>
+          <div><strong>Dashboard logic and charts:</strong> <code>js/career-development.js</code></div>
+          <div><strong>Backend APIs:</strong> <code>js/server.js</code></div>
+        </div>
+      </section>
+
+      <section class="help-card">
+        <h3>Good feature ideas to add next</h3>
+        <ul class="summary-list">
+          <li>Certificates and achievement badges</li>
+          <li>Mentor or coach recommendations</li>
+          <li>Course links for each missing skill</li>
+          <li>Resume or portfolio suggestions based on the goal role</li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 SkillBridge | <a href="#!/login">Go to Sign In</a></p>
+    </footer>
+  </div>
+</div>

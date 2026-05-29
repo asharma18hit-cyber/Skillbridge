@@ -1,0 +1,140 @@
+<script>
+if (!window.angular) window.location.href = "index.html#!/profile-setup";
+</script>
+<!-- Profile setup page -->
+<div class="profile-shell" ng-controller="ProfileController">
+  <div class="profile-shell-inner container">
+
+    <div class="profile-intro">
+      <a class="brand-mark" href="#!/">
+        <img src="../assets/logo.png" alt="SkillBridge logo" class="logo">
+        <span>SkillBridge</span>
+      </a>
+
+      <span class="eyebrow">Profile setup</span>
+      <h1>Create the foundation for a smarter career plan.</h1>
+      <p>
+        Tell us about your experience, current skills, and destination role.
+        We will use that to shape your dashboard and starter roadmap.
+      </p>
+    </div>
+
+    <div class="login-card profile-card">
+      <div class="panel-header">
+        <h2>Complete Your Profile</h2>
+        <p>Step {{ currentStep }} of 3</p>
+      </div>
+
+      <div class="progress progress-soft mb-4">
+        <div class="progress-bar" role="progressbar" ng-style="{'width': progressPercentages[currentStep-1]}">
+          {{ progressPercentages[currentStep-1] }}
+        </div>
+      </div>
+
+      <!-- Profile wizard form -->
+      <form ng-submit="saveProfile()" class="needs-validation" novalidate>
+
+        <!-- Background step -->
+        <div class="step" ng-show="currentStep === 1">
+          <h5>Tell us about your background</h5>
+
+          <div class="mb-3">
+            <label class="form-label">Years of Experience</label>
+            <select class="form-select" ng-model="profile.experience" required>
+              <option value="">Select your experience</option>
+              <option>0-1 years</option>
+              <option>1-3 years</option>
+              <option>3-5 years</option>
+              <option>5-7 years</option>
+              <option>7-10 years</option>
+              <option>10+ years</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">Industry</label>
+            <select class="form-select" ng-model="profile.industry" required>
+              <option value="">Select your industry</option>
+              <option>Technology &amp; Software</option>
+              <option>Finance &amp; Banking</option>
+              <option>Healthcare</option>
+              <option>Education</option>
+              <option>Marketing &amp; Advertising</option>
+              <option>Manufacturing</option>
+              <option>Retail &amp; E-commerce</option>
+              <option>Consulting</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn-skillbridge w-100" ng-click="goToStep(2)">Next</button>
+        </div>
+
+        <!-- Current skills step -->
+        <div class="step" ng-show="currentStep === 2">
+          <h5>Add your current skills</h5>
+          <p class="text-muted mb-3">Include the strengths you already use today.</p>
+
+          <div class="row g-2 align-items-end">
+            <div class="col-md-7">
+              <label class="form-label">Skill Name</label>
+              <input type="text" class="form-control" ng-model="newSkill.name" placeholder="Example: SQL">
+            </div>
+            <div class="col-md-5">
+              <label class="form-label">Level</label>
+              <select class="form-select" ng-model="newSkill.level">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn-outline-brand mt-3" type="button" ng-click="addSkill()">Add Skill</button>
+
+          <div class="token-grid mt-3" ng-if="profile.skills.length">
+            <button type="button" class="skill-token removable-token" ng-repeat="skill in profile.skills track by $index" ng-click="removeSkill($index)">
+              {{ skill.name }} · {{ skill.level }}
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="d-flex gap-3 mt-4">
+            <button type="button" class="btn btn-outline-secondary w-50" ng-click="goToStep(1)">Back</button>
+            <button type="button" class="btn-skillbridge w-50" ng-click="goToStep(3)">Next</button>
+          </div>
+        </div>
+
+        <!-- Career goal step -->
+        <div class="step" ng-show="currentStep === 3">
+          <h5>Define your destination</h5>
+
+          <div class="mb-3">
+            <label class="form-label">Target Role</label>
+            <input type="text" class="form-control" ng-model="profile.targetRole" placeholder="Example: Product Analyst" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Goal Skill</label>
+            <div class="input-group">
+              <input type="text" class="form-control" ng-model="newGoalSkill" placeholder="Example: Power BI">
+              <button class="btn-outline-brand" type="button" ng-click="addGoalSkill()">Add</button>
+            </div>
+          </div>
+
+          <div class="token-grid mt-3" ng-if="profile.goalSkills.length">
+            <button type="button" class="skill-token removable-token accent-token" ng-repeat="skill in profile.goalSkills track by $index" ng-click="removeGoalSkill($index)">
+              {{ skill }}
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="d-flex gap-3 mt-4">
+            <button type="button" class="btn btn-outline-secondary w-50" ng-click="goToStep(2)">Back</button>
+            <button type="submit" class="btn-skillbridge w-50">Complete Profile</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

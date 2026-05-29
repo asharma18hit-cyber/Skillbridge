@@ -1,0 +1,265 @@
+<script>
+if (!window.angular) window.location.href = "index.html#!/career-development";
+</script>
+<!-- Dashboard page -->
+<div class="dashboard-shell" ng-controller="DashboardController">
+
+  <!-- Sidebar navigation -->
+  <aside class="dashboard-sidebar">
+    <div>
+      <a class="brand-mark brand-mark-light" href="#!/">
+        <img src="../assets/logo.png" alt="SkillBridge logo" class="logo">
+        <span>SkillBridge</span>
+      </a>
+      <p class="sidebar-copy">A focused workspace for tracking skills, goals, and next steps.</p>
+    </div>
+
+    <div class="sidebar-links">
+      <button type="button" ng-class="{active: section==='overview'}" ng-click="setSection('overview')">
+        <i class="fa-solid fa-house"></i>
+        <span>Overview</span>
+      </button>
+      <button type="button" ng-class="{active: section==='assessment'}" ng-click="setSection('assessment')">
+        <i class="fa-solid fa-chart-pie"></i>
+        <span>Skill Assessment</span>
+      </button>
+      <button type="button" ng-class="{active: section==='goals'}" ng-click="setSection('goals')">
+        <i class="fa-solid fa-bullseye"></i>
+        <span>Career Goals</span>
+      </button>
+      <button type="button" ng-class="{active: section==='gap'}" ng-click="setSection('gap')">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Gap Analysis</span>
+      </button>
+      <button type="button" ng-class="{active: section==='roadmap'}" ng-click="setSection('roadmap')">
+        <i class="fa-solid fa-route"></i>
+        <span>Learning Roadmap</span>
+      </button>
+    </div>
+
+    <div class="sidebar-profile">
+      <p class="sidebar-label">Signed in as</p>
+      <h3>{{ user.name || 'SkillBridge User' }}</h3>
+      <span>{{ user.email || 'your-email@example.com' }}</span>
+      <div class="sidebar-meta">
+        <p>{{ user.industry || 'Industry not set yet' }}</p>
+        <p>{{ user.experience || 'Experience not set yet' }}</p>
+      </div>
+      <button type="button" class="btn btn-sidebar w-100" ng-click="logout()">Logout</button>
+    </div>
+  </aside>
+
+  <!-- Dashboard content -->
+  <main class="dashboard-main">
+
+    <section class="dashboard-hero">
+      <div>
+        <span class="eyebrow">Growth dashboard</span>
+        <h1>{{ welcomeHeadline }}</h1>
+        <p>{{ overviewMessage }}</p>
+      </div>
+
+      <div class="health-card">
+        <span>Profile completion</span>
+        <strong>{{ completionScore }}%</strong>
+        <p>{{ completionMessage }}</p>
+      </div>
+    </section>
+
+    <!-- Overview section -->
+    <section ng-show="section==='overview'">
+      <div class="dashboard-card-grid">
+        <article class="dashboard-card">
+          <div class="card-icon"><i class="fa-solid fa-chart-column"></i></div>
+          <h3>{{ skillsAssessed }}</h3>
+          <p>Skills logged</p>
+        </article>
+
+        <article class="dashboard-card">
+          <div class="card-icon"><i class="fa-solid fa-bullseye"></i></div>
+          <h3>{{ goalsSet }}</h3>
+          <p>Goal profile saved</p>
+        </article>
+
+        <article class="dashboard-card">
+          <div class="card-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <h3>{{ missingSkills.length }}</h3>
+          <p>Skills to build next</p>
+        </article>
+
+        <article class="dashboard-card">
+          <div class="card-icon"><i class="fa-solid fa-clock"></i></div>
+          <h3>{{ learningHours }}</h3>
+          <p>Estimated roadmap hours</p>
+        </article>
+      </div>
+
+      <div class="dashboard-detail-grid">
+        <article class="detail-card">
+          <h3>Next actions</h3>
+          <ul class="summary-list">
+            <li ng-repeat="action in nextActions track by $index">{{ action }}</li>
+          </ul>
+        </article>
+
+        <article class="detail-card">
+          <h3>Missing skills snapshot</h3>
+          <div class="token-grid" ng-if="missingSkills.length">
+            <span class="skill-token accent-token" ng-repeat="skill in missingSkills track by $index">{{ skill }}</span>
+          </div>
+          <p class="empty-state" ng-if="!missingSkills.length">Your current skills already cover the saved goal list, or you still need to set goals.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Skill assessment section -->
+    <section ng-show="section==='assessment'">
+      <div class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Assessment</span>
+            <h2>Track your current strengths</h2>
+          </div>
+        </div>
+
+        <form class="dashboard-form" ng-submit="addSkillRecord()">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Skill Name</label>
+              <input type="text" class="form-control" ng-model="skillForm.skill_name" placeholder="Example: Excel" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Proficiency</label>
+              <select class="form-select" ng-model="skillForm.proficiency_level" required>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+              <button type="submit" class="btn-skillbridge w-100" ng-disabled="skillSaving">
+                {{ skillSaving ? 'Saving...' : 'Add' }}
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="chart-shell chart-shell-compact">
+          <canvas id="skillsChart"></canvas>
+        </div>
+
+        <div class="data-list" ng-if="skills.length">
+          <div class="data-row" ng-repeat="skill in skills track by skill.id">
+            <span class="skill-name">{{ skill.skill_name }}</span>
+            <div class="skill-row-actions">
+              <select class="form-select form-select-sm skill-level-select" ng-model="skill.proficiency_level" ng-change="updateSkillRecord(skill)">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+              <button type="button" class="btn-remove-skill" ng-click="removeSkillRecord(skill)">
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="empty-state" ng-if="!skills.length">No skills added yet. Add your first one to start the analysis.</p>
+      </div>
+    </section>
+
+    <!-- Career goals section -->
+    <section ng-show="section==='goals'">
+      <div class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Career direction</span>
+            <h2>Define the role you are moving toward</h2>
+          </div>
+        </div>
+
+        <form class="dashboard-form" ng-submit="saveGoals()">
+          <div class="mb-3">
+            <label class="form-label">Target Role</label>
+            <input type="text" class="form-control" ng-model="goalForm.target_role" placeholder="Example: Business Analyst" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Desired Skills</label>
+            <textarea class="form-control" rows="4" ng-model="goalForm.desired_skills" placeholder="Separate skills with commas, for example: SQL, dashboarding, stakeholder communication" required></textarea>
+          </div>
+
+          <button type="submit" class="btn-skillbridge">Save Goal Profile</button>
+        </form>
+
+        <div class="detail-card subtle-card mt-4" ng-if="goalForm.target_role">
+          <h3>Current goal profile</h3>
+          <p><strong>Target role:</strong> {{ goalForm.target_role }}</p>
+          <div class="token-grid" ng-if="desiredSkillsList.length">
+            <span class="skill-token" ng-repeat="skill in desiredSkillsList track by $index">{{ skill }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gap analysis section -->
+    <section ng-show="section==='gap'">
+      <div class="section-card">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Gap analysis</span>
+            <h2>See what stands between you and the next role</h2>
+          </div>
+        </div>
+
+        <div class="token-grid" ng-if="missingSkills.length">
+          <span class="skill-token accent-token" ng-repeat="skill in missingSkills track by $index">{{ skill }}</span>
+        </div>
+
+        <p class="empty-state" ng-if="!missingSkills.length">No missing skills found yet. Save your goals first, or add more current skills for a sharper comparison.</p>
+
+        <div class="detail-card subtle-card mt-4">
+          <h3>Interpretation</h3>
+          <p>
+            Missing skills are calculated by comparing your saved skill list with the
+            desired skills in your target role profile.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap section -->
+    <section ng-show="section==='roadmap'">
+      <div class="section-card">
+        <div class="section-header section-header-stack">
+          <div>
+            <span class="eyebrow">Roadmap</span>
+            <h2>Generate a practical learning sequence</h2>
+          </div>
+          <button type="button" class="btn-skillbridge" ng-click="generateRoadmap()">Generate Roadmap</button>
+        </div>
+
+        <div class="chart-shell chart-shell-wide">
+          <canvas id="roadmapChart"></canvas>
+        </div>
+
+        <div class="roadmap-list" ng-if="roadmapSteps.length">
+          <article class="roadmap-step" ng-repeat="step in roadmapSteps track by $index">
+            <span class="roadmap-index">Step {{ $index + 1 }}</span>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.description }}</p>
+            <span class="pill-label">{{ step.effortHours }} hrs</span>
+          </article>
+        </div>
+
+        <p class="empty-state" ng-if="!roadmapSteps.length">
+          No roadmap has been generated yet. Save your goals, then click "Generate Roadmap".
+        </p>
+      </div>
+    </section>
+
+    <footer class="site-footer site-footer-dark">
+      <p>&copy; 2026 SkillBridge | <a href="#!/help">Help</a></p>
+    </footer>
+  </main>
+</div>
